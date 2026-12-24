@@ -1,0 +1,145 @@
+\input{style.tex}
+\newcommand{\credit}{\imagecaption{Photo de \href{https://commons.wikimedia.org/?curid=49717188}{Dimitry B.}, \href{https://creativecommons.org/licenses/by/2.0/}{CC BY 2.0}. Recadrage, masque et traitements numériques.}}
+\newcommand{\tile}[2]{\begin{minipage}[t]{.235\linewidth}\centering
+\includegraphics[width=.94\linewidth]{#1.png}\par
+{\smallfont\bfseries #2}\end{minipage}}
+\newcommand{\minirow}[2]{\begin{minipage}[t]{.312\linewidth}\centering
+\includegraphics[width=.87\linewidth]{#1.png}\par
+{\smallfont\bfseries #2}\end{minipage}}
+\begin{frame}[t]{Le centre manquant d’une rosace}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.30\linewidth}
+\includegraphics[width=\linewidth]{damaged.png}\par
+{\smallfont\bfseries Zone masquée à 20\,\%}
+\end{column}
+\begin{column}{.30\linewidth}
+\includegraphics[width=\linewidth]{original.png}\par
+{\smallfont\bfseries Photographie intacte}
+\end{column}
+\begin{column}{.34\linewidth}
+\bodyfont
+Les pointes blanches et les carreaux bleus restent visibles autour de la lacune.\par\medskip
+La photographie intacte permet de vérifier la forme et la couleur de l’étoile centrale.
+\end{column}
+\end{columns}
+\vfill\credit
+\end{frame}
+
+\begin{frame}[t]{Un corpus de 1\,001 extraits de zellige}
+\bodyfont
+\lead{Les 64 photos de Wikimedia Commons sont réparties par site pour garder les vues d’un même décor dans le même ensemble.}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Partition}&\textbf{Extraits}&\textbf{Photos}&\textbf{Groupes de sites}\\
+\midrule
+Apprentissage&692&45&22\\
+Validation&162&10&4\\
+Test&147&9&5\\
+\bottomrule
+\end{tabularx}
+\vfill
+{\smallfont Le manifeste conserve l’auteur, le lien, la licence et les coordonnées de chaque recadrage.}
+\end{frame}
+
+\begin{frame}[t]{Neuf masques par extrait de test}
+\begin{center}
+\minirow{square10}{Carré décalé à 10\,\%}\hfill
+\minirow{center20}{Carré centré à 20\,\%}\hfill
+\minirow{irregular40}{Forme irrégulière à 40\,\%}
+\end{center}
+\bodyfont Les trois formes existent pour les trois surfaces. Chaque méthode reçoit les mêmes 1\,323 images endommagées.
+\vfill\credit
+\end{frame}
+
+\begin{frame}[t]{Trois méthodes pour la même lacune}
+\bodyfont
+\entry{Telea sous OpenCV}{L’algorithme prolonge les couleurs depuis le bord du masque avec un rayon de trois pixels.}
+\entry{GAN conditionnel}{Le générateur U-Net prédit des pixels. Un discriminateur local évalue les motifs produits pendant l’apprentissage.}
+\entry{VQ-VAE et PixelCNN}{L’encodeur produit une grille de $16\times16$ codes. PixelCNN tire les codes manquants et le décodeur reconstitue les couleurs.}
+\vfill{\smallfont\color{muted}Les trois méthodes recopient les pixels visibles à l’identique.}
+\end{frame}
+
+\begin{frame}[t]{Apprentissage des réseaux}
+\bodyfont
+\begin{tabularx}{\linewidth}{@{}P{41mm}Yr@{}}
+\toprule
+\textbf{Modèle}&\textbf{Objectif}&\textbf{Époques}\\
+\midrule
+GAN&Réduire l’erreur dans la lacune et produire des textures crédibles.&12\\
+VQ-VAE&Apprendre un dictionnaire de 32 codes sur les images intactes.&18\\
+PixelCNN&Prédire les codes masqués à partir du contexte visible et des codes précédents.&12\\
+\bottomrule
+\end{tabularx}
+\vfill
+{\smallfont Le VQ-VAE a utilisé 21 codes sur 32 à la dernière époque. Ses paramètres restent fixes pendant l’apprentissage de PixelCNN.}
+\end{frame}
+
+\begin{frame}[t]{Telea obtient le meilleur PSNR moyen}
+\bodyfont
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.60\linewidth}
+\input{courbe.tex}
+\end{column}
+\begin{column}{.38\linewidth}
+\entry{13,23 dB pour Telea}{Le GAN atteint 11,76~dB et le VQ-VAE avec PixelCNN, 10,52~dB.}
+\entry{Effet de la taille}{Le score de Telea baisse de 1,79 dB quand la zone manquante passe de 10\,\% à 40\,\%.}
+\end{column}
+\end{columns}
+\vfill
+\imagecaption{Les moyennes portent sur 441 cas par méthode et par taux de couverture.}
+\end{frame}
+
+\begin{frame}[t]{Le centre orange disparaît}
+\begin{center}
+\tile{original}{Référence}\hfill\tile{telea}{Telea}\hfill\tile{gan}{GAN}\hfill\tile{vq-a}{VQ-VAE + PixelCNN}
+\end{center}
+\bodyfont
+Sur cette rosace masquée à 20\,\%, Telea étire les pointes blanches. Le GAN lisse le centre et PixelCNN introduit des zones claires qui rompent la symétrie.
+\vfill\credit
+\end{frame}
+
+\begin{frame}[t]{Quatre propositions pour un seul masque}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\linewidth}
+\includegraphics[width=\linewidth,height=82mm,keepaspectratio]{demo.png}
+\end{column}
+\begin{column}{.47\linewidth}
+\bodyfont
+L’utilisateur importe une photo et peint la zone à compléter.\par\medskip
+Il compare Telea, le GAN et deux tirages de PixelCNN issus de graines consécutives.\par\medskip
+Il peut télécharger chaque proposition au format PNG.
+\end{column}
+\end{columns}
+\vfill\credit
+\end{frame}
+
+\begin{frame}[t]{Vérification sur Google Colab}
+\bodyfont
+\lead{Les cinq notebooks et la démo ont fonctionné sur un GPU Tesla T4.}
+\begin{tabularx}{\linewidth}{@{}Yr@{}}
+\toprule
+\textbf{Mesure}&\textbf{Résultat}\\
+\midrule
+Entraînement des réseaux&104,2 s\\
+Pic de mémoire GPU mesuré sur les notebooks&561 Mio\\
+Pic de mémoire GPU mesuré pendant la démo&161 Mio\\
+\bottomrule
+\end{tabularx}
+\vfill
+{\smallfont La mesure de la carte, échantillonnée toutes les 100 ms, reste sous le plafond fixé à 8 Go. Le notebook a revérifié les 64 fichiers du cache après l’échec d’un téléchargement.}
+\end{frame}
+
+{
+\setbeamercolor{background canvas}{bg=night}
+\begin{frame}[plain,c]
+\color{white}
+{\fontsize{37}{44}\selectfont\bfseries Quelle méthode choisir pour le zellige ?\par}
+\vspace{6mm}
+{\fontsize{21}{27}\selectfont Telea a donné la meilleure fidélité moyenne sur les lacunes simulées. Le GAN a fourni la réponse médiane la plus rapide sur la machine locale.\par}
+\vspace{6mm}
+{\bodyfont\color{pale}Sur un décor patrimonial, il faut conserver l’original, signaler les zones générées et faire examiner le motif par un spécialiste.\par}
+\vspace{7mm}
+{\smallfont Le palais royal de Fès fournit 79 des 147 extraits de test. De nouveaux sites permettraient de vérifier si ce classement se maintient.}
+\end{frame}
+}
+\end{document}

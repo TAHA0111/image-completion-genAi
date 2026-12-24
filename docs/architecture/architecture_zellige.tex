@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,geometry,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\geometry{paperwidth=381mm,paperheight=245mm,margin=0mm}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{1D2137}
+\definecolor{accent}{HTML}{5139B7}
+\definecolor{campus}{HTML}{137448}
+\definecolor{plum}{HTML}{933960}
+\definecolor{soft}{HTML}{F3F0FC}
+\definecolor{rulegray}{HTML}{CDC9DF}
+\definecolor{muted}{HTML}{444B62}
+\newcommand{\n}[2]{\textbf{#1}\\[-1pt]{\small #2}}
+\begin{document}
+\noindent\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},x=1cm,y=-1cm,
+ every node/.style={font=\sffamily,color=ink,align=left,inner sep=0},
+ unit/.style={draw=rulegray,line width=.65pt,fill=white,text width=7.34cm,align=center,minimum height=1.55cm,inner sep=2mm,font=\sffamily\large},
+ line/.style={-{Stealth[length=2.7mm]},line width=1.05pt,draw=accent},
+ group/.style={font=\sffamily\bfseries\large,text=accent,anchor=west},
+ link/.style={draw=accent,line width=1.05pt}]
+\node[anchor=west,font=\sffamily\bfseries\fontsize{25}{30}\selectfont] at (1,1.05) {Architecture de restauration du zellige marocain};
+\node[anchor=east,font=\sffamily\bfseries\large,text=campus] at (37,1.05) {EMSI \quad 5IASDR G4};
+\draw[rulegray] (1,1.8)--(37,1.8);
+\node[group] at (1,2.48) {1\quad Préparation du corpus et apprentissage};
+\node[unit] (source) at (4.95,4.05) {\n{64 photos sous licence}{Wikimedia Commons\\Auteur, licence, URL et empreinte}};
+\node[unit] (split) at (14.35,4.05) {\n{1\,001 extraits RVB de 128 $\times$ 128}{31 groupes de sites disjoints\\692 apprentissage, 162 validation, 147 test}};
+\node[unit] (learn) at (23.75,4.05) {\n{Apprentissage sur 692 extraits}{GAN sur images masquées\\VQ-VAE sur images intactes, puis PixelCNN}};
+\node[unit] (save) at (33.15,4.05) {\n{Poids sauvegardés}{Générateur, VQ-VAE et PixelCNN\\Fichier \texttt{checkpoints/inpainting.pt}}};
+\draw[line] (source)--(split);\draw[line] (split)--(learn);\draw[line] (learn)--(save);
+\node[anchor=west,font=\sffamily\small,text=muted] at (1,5.62) {Le GAN apprend pendant 12 époques avec un discriminateur local. Le VQ-VAE apprend pendant 18 époques, puis PixelCNN apprend pendant 12 époques avec le VQ-VAE figé.};
+\draw[rulegray] (1,6.22)--(37,6.22);
+\node[group] at (1,6.93) {2\quad Restauration d’une image};
+\node[unit] (in) at (4.95,9.41) {\n{Photo et masque binaire}{Recadrage en 128 $\times$ 128\\La zone à restaurer passe à zéro}};
+\node[unit] (telea) at (14.35,8.75) {\n{Telea sous OpenCV}{Rayon de 3 pixels\\Propagation depuis les bords}};
+\node[unit] (gan) at (14.35,11.58) {\n{GAN conditionnel}{RVB, masque et bruit nul\\U-Net à trois réductions de résolution}};
+\node[unit] (enc) at (14.35,14.42) {\n{Encodeur VQ-VAE}{Grille de 16 $\times$ 16 positions\\32 codes de dimension 24}};
+\node[unit] (ctx) at (4.95,14.42) {\n{Contexte du PixelCNN}{RVB visible et masque regroupés\\sur la grille de 16 $\times$ 16}};
+\node[unit] (prior) at (23.75,14.42) {\n{PixelCNN conditionnel}{4 convolutions masquées\\Tirage des codes manquants dans l’ordre}};
+\node[unit] (decode) at (33.15,14.42) {\n{Décodeur VQ-VAE}{Deux tirages avec les graines $s$ et $s+1$\\Retour en RVB à 128 $\times$ 128}};
+\node[unit,minimum height=2.2cm,fill=soft,draw=accent] (mix) at (33.15,9.95) {\n{Composition finale}{Chaque méthode conserve les pixels visibles et remplace uniquement les pixels masqués.}};
+\draw[link] (in.east)--(9.68,9.41);
+\draw[line] (9.68,9.41)|-(telea.west);
+\draw[line] (9.68,9.41)|-(gan.west);
+\draw[line] (9.68,11.58)|-(enc.west);
+\draw[line] (in.south)--(ctx.north);
+\draw[line] (telea.east)--(27.98,8.75)|-([yshift=11pt]mix.west);
+\draw[line] (gan.east)--(27.98,11.58)|-([yshift=-11pt]mix.west);
+\draw[line] (enc.east)--(prior.west);
+\draw[line] (ctx.south)--(4.95,16.05)-|(prior.south);
+\draw[line] (prior.east)--(decode.west);
+\draw[line] (decode.north)--(mix.south);
+\node[anchor=west,text=campus,font=\sffamily\bfseries] at (19.55,8.37) {1 proposition par interpolation};
+\node[anchor=west,text=campus,font=\sffamily\bfseries] at (19.55,11.18) {1 proposition du générateur};
+\node[anchor=west,text=muted,font=\sffamily\small] at (1,16.61) {PixelCNN complète les cellules masquées ligne par ligne. Chaque tirage produit une grille que le décodeur convertit en image.};
+\draw[rulegray] (1,17.28)--(37,17.28);
+\node[group] at (1,18.05) {3\quad Comparaison et utilisation};
+\node[unit] (protocol) at (4.95,19.81) {\n{Masques de test}{Carré décalé, carré centré, irrégulier\\10\,\%, 20\,\% ou 40\,\% de la surface}};
+\node[unit] (test) at (14.35,19.81) {\n{1\,323 entrées de test}{147 extraits $\times$ 9 conditions\\1 sortie par méthode et par entrée}};
+\node[unit] (score) at (23.75,19.81) {\n{3\,969 sorties évaluées}{MAE, PSNR et SSIM sur le masque\\Contrôle des pixels visibles}};
+\node[unit,fill=soft,draw=accent] (demo) at (33.15,19.81) {\n{Démonstration interactive}{Telea, GAN et deux tirages PixelCNN\\Affichage et export des quatre PNG}};
+\draw[line] (protocol)--(test);\draw[line] (test)--(score);
+\draw[line] (mix.east)--(37.45,9.95)--(37.45,19.81)--(demo.east);
+\node[anchor=west,font=\sffamily\large,text=ink] at (1,21.63) {Pendant le test, les trois méthodes reçoivent la même image endommagée. Dans la démo, l’utilisateur trace lui-même le masque.};
+\draw[rulegray] (1,22.53)--(37,22.53);
+\node[anchor=west,font=\sffamily\small,text=muted] at (1,23.36) {Implémentation vérifiée dans \texttt{configs/experiment.json}, \texttt{src/train.py}, \texttt{src/inference.py}, \texttt{src/evaluate.py} et \texttt{demo/app.py}.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,170 @@
+\input{couverture.tex}
+\newcommand{\creditphoto}{{\footnotesize\color{muted}Photographie de \href{https://commons.wikimedia.org/?curid=49717188}{Dimitry B.}, \href{https://creativecommons.org/licenses/by/2.0/}{CC BY 2.0}. Recadrage, masquage et complétions numériques.}}
+\newcommand{\tileimg}[1]{\includegraphics[width=.184\linewidth]{#1.png}}
+\newcommand{\five}[1]{\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}#1\end{tabular*}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\large\color{ink}#1\par}\smallskip}
+\newcommand{\score}[1]{{\sffamily\bfseries\color{accent}#1}}
+\setlength{\tabcolsep}{3pt}
+\pagenumbering{arabic}
+\unlisted{Résumé}{Sur le jeu de test, la méthode de Telea reproduit le mieux les pixels manquants. Les trois méthodes peinent à prolonger les motifs quand le masque recouvre le centre d’une rosace.}
+
+Lorsqu’une partie d’un panneau de zellige disparaît, les fragments voisins donnent des indices sur les couleurs et la direction des joints. Si toute une étoile manque, plusieurs tracés peuvent prolonger les mêmes bords. Comment distinguer une proposition plausible d’une reconstruction fidèle à la photographie d’origine ?
+
+Pour le mesurer, nous avons masqué des régions connues de \textbf{147 extraits de test}. Nous avons ensuite demandé à trois méthodes de compléter les mêmes lacunes. Nous comparons les pixels restaurés à ceux de la photographie intacte.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\includegraphics[width=.297\linewidth]{original.png}&
+\includegraphics[width=.297\linewidth]{damaged.png}&
+\includegraphics[width=.297\linewidth]{telea.png}\\
+\heading{Référence}&\heading{Centre masqué à 20\,\%}&\heading{Résultat de Telea}
+\end{tabular*}\par\smallskip
+\creditphoto
+\end{center}
+
+\subt{Ce que montre la rosace}
+Telea reprend le bleu et le blanc qui bordent le carré. Au centre, le remplissage est flou et le motif orange a disparu. L’image de référence permet de repérer cette perte de détail même lorsque les couleurs de la bordure se prolongent correctement.
+
+\callout{Résultat principal}{Sur les 1\,323 entrées de test, le PSNR moyen de la zone masquée atteint \textbf{13,23 dB} pour Telea, \textbf{11,76 dB} pour le GAN et \textbf{10,52 dB} pour le VQ-VAE associé à PixelCNN. Plus le PSNR est élevé, plus l’erreur de reconstruction est faible.}
+
+{\small\labeltext{Mots-clés}\quad Zellige marocain, restauration numérique, masquage, GAN, VQ-VAE, PixelCNN.}
+\chapterstart{Photographies et masques}{Les 64 photographies de Wikimedia Commons fournissent 1\,001 extraits. Chaque photographie et tous ses recadrages appartiennent à une seule partition.}
+
+\subt{Sélection et droits de réutilisation}
+Les conditions de réutilisation du jeu Kaggle proposé dans le sujet restaient incertaines. Nous avons donc sélectionné des photographies de Wikimedia Commons dont nous pouvions documenter la licence. Nous avons retenu les zones où la géométrie du carrelage reste lisible, puis écarté les vues dominées par du texte, des personnes ou des dommages existants.
+
+Pour chaque extrait, le fichier \tech{data/zellige\_final.csv} indique le photographe, la page source, la licence, l’empreinte SHA-256 et les coordonnées du recadrage. Le programme corrige l’orientation de la photo et redimensionne le carré retenu à $128\times128$ pixels en RVB.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\heading{Partition}&\heading{Extraits}&\heading{Photos}&\heading{Groupes de sites}\\
+\midrule
+Apprentissage&692&45&22\\
+Validation&162&10&4\\
+Test&147&9&5\\
+\midrule
+\textbf{Total}&\textbf{1\,001}&\textbf{64}&\textbf{31}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subt{Pourquoi regrouper les prises de vue par site ?}
+Deux recadrages d’un même mur peuvent contenir des étoiles presque identiques. Placer le premier dans l’apprentissage et le second dans le test faciliterait artificiellement la tâche. Nous avons gardé ensemble les vues d’un même site connu et les vues probablement redondantes.
+
+\subt{Neuf conditions par extrait}
+Pour chaque image de test, le programme génère un carré décalé, un carré centré et une forme irrégulière. Chacun couvre environ 10\,\%, 20\,\% ou 40\,\% de la surface. La graine 42, l’identifiant de l’extrait, la forme et la couverture déterminent le tracé. Les trois méthodes reçoivent donc exactement les mêmes pixels visibles.
+
+\callout{Unité de comparaison}{Les 147 extraits produisent $147\times3\times3=1\,323$ entrées endommagées. Les trois méthodes fournissent ensemble 3\,969 sorties de test. La validation porte sur 162 extraits et 4\,374 sorties.}
+
+\chapterstart{Architecture du système}{Un même masque guide les trois méthodes. Chaque méthode préserve les pixels visibles de la photo.}
+
+\includegraphics[width=\linewidth]{../../docs/architecture/architecture_zellige.pdf}
+
+{\small\color{muted}Figure 1. Le schéma détaillé est disponible au format vectoriel dans \tech{docs/architecture/}. Les poids appris interviennent dans les deux branches neuronales.}\par
+
+\subt{Une entrée commune}
+Le masque binaire $M$ vaut 1 sur la lacune et 0 ailleurs. À partir de la photo intacte $I$, nous formons l’entrée dégradée $D=(1-M)\odot I$. La méthode reçoit $D$ et $M$. Les pixels cachés de $I$ servent à mesurer la qualité après la reconstruction.
+
+\subt{Une sortie contrôlée}
+Pour une prédiction $P$, l’image présentée vaut $R=(1-M)\odot I+M\odot P$. Le code vérifie que chaque valeur RVB hors du masque est identique à celle de la source. Une seule différence déclenche une erreur lors de l’évaluation.
+
+\callout{Trois méthodes et quatre images}{Le banc d’essai mesure une sortie de chaque méthode par entrée. Dans l’application, PixelCNN effectue deux tirages avec des graines consécutives. L’utilisateur peut ainsi examiner deux propositions pour la même zone.}
+
+\chapterstart{Les trois méthodes de restauration}{Telea prolonge les couleurs voisines. Le GAN prédit directement des pixels. La troisième méthode prédit les codes visuels d’une grille avant de reconstruire l’image.}
+
+\subt{Telea et le voisinage du masque}
+La fonction \tech{cv2.inpaint} progresse depuis le bord de la lacune. Avec un rayon de trois pixels, elle utilise les couleurs et les variations locales pour estimer les valeurs voisines. Cette méthode classique sert de référence pour déterminer ce que les modèles apprennent au-delà de la continuité locale.
+
+\subt{Le GAN conditionnel}
+Le générateur de type U-Net reçoit cinq canaux, soit les trois composantes RVB, le masque et un canal de bruit fixé à zéro. Trois réductions de résolution et deux convolutions dilatées étendent la zone de contexte. Les connexions entre encodeur et décodeur transmettent les détails des contours.
+
+Le discriminateur compare de petites régions de l’image produite avec celles de l’original. Il reçoit également l’image endommagée et le masque. L’objectif du générateur donne un poids de 30 à l’erreur absolue moyenne dans la lacune et ajoute la perte adversariale. L’entraînement dure 12 époques.
+
+\subt{Le VQ-VAE et le PixelCNN conditionnel}
+Nous entraînons le VQ-VAE pendant 18 époques sur des images intactes. Son encodeur transforme chaque extrait en une grille de $16\times16$ positions. Chaque position prend l’un des 32 codes du dictionnaire, de dimension 24. À la dernière époque, le modèle a utilisé 21 codes sur 32.
+
+Nous figeons ensuite le VQ-VAE. Pendant 12 époques, PixelCNN apprend à prédire les codes des cellules qui touchent le masque. Il dispose des pixels visibles, du masque et des codes qui précèdent la position courante dans l’ordre de lecture. À l’inférence, le décodeur traduit la grille complétée en couleurs RVB.
+
+\callout{Conditions d’apprentissage}{Les modèles utilisent des lots de 16 et un taux d’apprentissage de 0,0005. Pour le GAN et PixelCNN, le programme tire trois conditions de masquage parmi neuf pour chaque extrait à chaque époque.}
+
+\chapterstart{Résultats sur les zones masquées}{Telea obtient le meilleur PSNR moyen pour chacune des trois tailles de lacune. Les scores des trois méthodes diminuent quand la surface à compléter augmente.}
+
+\subt{Comment lire les scores}
+La MAE mesure l’erreur absolue moyenne sur les canaux RVB, codés de 0 à 255. Plus elle est faible, plus les couleurs reconstruites s’approchent de la référence. Le PSNR exprime la fidélité en décibels et pénalise les grands écarts de couleur. Le SSIM mesure la similarité locale des structures. Pour ces deux indicateurs, le meilleur score est le plus élevé.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\heading{Méthode}&\heading{MAE}&\heading{PSNR (dB)}&\heading{SSIM}\\
+\midrule
+Telea&\textbf{42,49}&\textbf{13,23}&\textbf{0,3083}\\
+GAN&53,68&11,76&0,2133\\
+VQ-VAE + PixelCNN&63,56&10,52&0,1667\\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\small\color{muted}Tableau 1. Moyennes sur les 1\,323 cas de test par méthode. Le SSIM retient les fenêtres centrées dans le masque. Certaines fenêtres incluent des pixels du bord visible.}
+
+\subt{Effet de la surface manquante}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\heading{PSNR moyen en dB}&\heading{10\,\%}&\heading{20\,\%}&\heading{40\,\%}\\
+\midrule
+Telea&\textbf{14,16}&\textbf{13,15}&\textbf{12,37}\\
+GAN&12,30&11,67&11,31\\
+VQ-VAE + PixelCNN&11,08&10,46&10,04\\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\small\color{muted}Tableau 2. Chaque colonne réunit 441 entrées par méthode, à raison de 147 pour chaque forme de masque.}
+
+Entre 10\,\% et 40\,\%, Telea perd 1,79 dB. À 40\,\%, sa moyenne de 12,37 dB dépasse encore celle du GAN de 1,06 dB. Sur les cinq groupes de test pris séparément, Telea conserve également le meilleur PSNR moyen.
+
+\callout{Temps de calcul par image}{Sur neuf masques appliqués à un même extrait, le temps médian atteint 3,42 ms pour le GAN, 4,40 ms pour Telea et 334,26 ms pour le couple VQ-VAE et PixelCNN. Telea utilise le processeur et les deux réseaux utilisent le GPU local.}
+
+\chapterstart{Lecture des reconstructions}{Quand un masque cache la seule étoile orange d’une rosace, le prolongement des couleurs voisines laisse disparaître une partie de sa géométrie.}
+
+\newcommand{\cellsize}{.181\linewidth}
+\newcommand{\rowimg}[1]{\includegraphics[width=\cellsize,trim=56bp #1bp 562bp 0bp,clip]{preview_center.png}}
+\newcommand{\cropimg}[2]{\includegraphics[width=\cellsize,trim={#1},clip]{#2}}
+\newcommand{\exrow}[2]{\multicolumn{5}{l}{\labeltext{#1 de la surface masquée}}\\[-1pt]#2\\[3pt]}
+\begin{center}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\heading{Référence}&\heading{Entrée}&\heading{Telea}&\heading{GAN}&\heading{VQ + PixelCNN}\\
+\exrow{10\,\%}{\cropimg{56bp 362bp 562bp 47bp}{preview_center.png}&\cropimg{194bp 362bp 424bp 47bp}{preview_center.png}&\cropimg{332bp 362bp 286bp 47bp}{preview_center.png}&\cropimg{470bp 362bp 148bp 47bp}{preview_center.png}&\cropimg{608bp 362bp 10bp 47bp}{preview_center.png}}
+\exrow{20\,\%}{\cropimg{56bp 199bp 562bp 210bp}{preview_center.png}&\cropimg{194bp 199bp 424bp 210bp}{preview_center.png}&\cropimg{332bp 199bp 286bp 210bp}{preview_center.png}&\cropimg{470bp 199bp 148bp 210bp}{preview_center.png}&\cropimg{608bp 199bp 10bp 210bp}{preview_center.png}}
+\exrow{40\,\%}{\cropimg{56bp 36bp 562bp 373bp}{preview_center.png}&\cropimg{194bp 36bp 424bp 373bp}{preview_center.png}&\cropimg{332bp 36bp 286bp 373bp}{preview_center.png}&\cropimg{470bp 36bp 148bp 373bp}{preview_center.png}&\cropimg{608bp 36bp 10bp 373bp}{preview_center.png}}
+\end{tabular*}
+\end{center}
+{\small\color{muted}Figure 2. Le carré centré recouvre progressivement les pointes blanches puis la couronne bleue. Chaque ligne utilise le même extrait.}\par
+\creditphoto
+
+\subt{Pourquoi la symétrie se perd-elle ?}
+Telea prolonge les couleurs jusqu’au centre du carré, où plusieurs directions se rencontrent. Le GAN produit une transition floue dans cet exemple. PixelCNN reconstitue des plages claires et sombres dont les contours s’écartent du dessin en étoile. La comparaison avec l’image intacte révèle la rupture des lignes.
+
+Le test réserve neuf photos issues de cinq groupes. Le palais royal de Fès représente à lui seul 79 extraits sur 147. Un site riche en motifs répétés pèse donc davantage dans la moyenne. Pour mesurer la généralisation à d’autres décors, il faudrait diversifier les sites et évaluer des lacunes réelles.
+
+\chapterstart{Démonstration et conclusion}{L’application permet de marquer la perte sur une photographie et de comparer quatre reconstructions avant d’enregistrer une proposition.}
+
+\begin{center}
+\includegraphics[width=.635\linewidth]{demo.png}\par
+{\small\color{muted}Figure 3. L’utilisateur trace un masque à gauche. À droite, l’application affiche Telea, le GAN et les deux tirages de PixelCNN.}\par
+\creditphoto
+\end{center}
+
+\subt{Exécution sur Google Colab}
+Les cinq notebooks ont fonctionné sur un GPU Tesla T4. L’entraînement a duré 104,2 secondes. La mémoire graphique utilisée sur la carte, mesurée toutes les 100 ms, a culminé à 561 Mio pour les notebooks et à 161 Mio pour la démo. Un téléchargement ayant échoué au contrôle d’intégrité, nous avons réutilisé les 64 fichiers vérifiés, puis contrôlé leurs empreintes sur Colab.
+
+\subt{Conclusion et usage patrimonial}
+Sur les masques étudiés, Telea est le meilleur point de départ pour retrouver les couleurs d’origine. Le GAN rend une image rapidement. Les deux tirages de PixelCNN montrent comment une lacune peut admettre plusieurs propositions. Pour documenter un site, nous recommandons de conserver la photo d’origine, le masque et les variantes avec leurs crédits. Un spécialiste du patrimoine doit ensuite examiner la continuité des motifs et les sources historiques disponibles.
+
+{\footnotesize\color{muted}
+\textbf{Références.} \href{https://doi.org/10.1080/10867651.2004.10487596}{Telea, 2004}.
+\href{https://arxiv.org/abs/1611.07004}{Isola et al., 2017, pix2pix}.
+\href{https://arxiv.org/abs/1711.00937}{Van den Oord et al., 2017, VQ-VAE}.
+\href{https://arxiv.org/abs/1606.05328}{Van den Oord et al., 2016, PixelCNN conditionnel}.
+Les licences figurent dans \tech{data/zellige\_final.csv} et les mesures dans \tech{results/benchmark/cases.csv}.\par}
+\end{document}

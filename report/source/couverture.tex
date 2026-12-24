@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,top=23mm,bottom=23mm,left=24mm,right=24mm,headheight=23pt]{geometry}
+\usepackage{xcolor,graphicx,fancyhdr,booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=accent,linktoc=all,urlcolor=accent,pdftitle={Restauration du zellige marocain - Rapport de projet},pdfauthor={Saad Ait Hamida et Dikra Zizoune}]{hyperref}
+\definecolor{ink}{HTML}{1D2137}
+\definecolor{accent}{HTML}{5139B7}
+\definecolor{muted}{HTML}{54596E}
+\definecolor{lavender}{HTML}{EEEAFB}
+\definecolor{line}{HTML}{DCD9EC}
+\definecolor{campus}{HTML}{137448}
+\pdfinfoomitdate=1
+\graphicspath{{assets/}}
+\selectlanguage{french}
+\frenchsetup{StandardLists=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\linespread{1.10}
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\fboxsep}{10pt}
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tech}[1]{\texttt{#1}}
+\newcommand{\heading}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\labeltext}[1]{{\sffamily\bfseries\small\color{accent}#1}}
+\newcommand{\divider}{\par\noindent{\color{line}\rule{\linewidth}{.7pt}}\par}
+\newcommand{\lead}[1]{\par{\large\color{muted}#1}\par\vspace{4pt}}
+\newcommand{\callout}[2]{\par\medskip\noindent\colorbox{lavender}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\labeltext{#1}\par #2}}\par\medskip}
+\newcommand{\chapterstart}[2]{\clearpage\refstepcounter{section}\markboth{#1}{#1}\addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}%
+{\sffamily\bfseries\color{accent}Chapitre \thesection\par}\vspace{3pt}%
+{\sffamily\bfseries\color{ink}\fontsize{26}{31}\selectfont #1\par}\divider\lead{#2}}
+\newcommand{\unlisted}[2]{\clearpage\phantomsection\markboth{#1}{#1}\addcontentsline{toc}{section}{#1}%
+{\sffamily\bfseries\color{ink}\fontsize{26}{31}\selectfont #1\par}\divider\lead{#2}}
+\newcommand{\partpage}[1]{\clearpage\subsection{#1}}
+\newcommand{\screenshot}[4]{\begin{center}\includegraphics[width=#2,height=#3,keepaspectratio]{#1}\par
+{\small\color{muted}#4}\end{center}}
+\newcommand{\codeblock}[1]{\par\noindent\colorbox{lavender}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\ttfamily\raggedright #1}}\par}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{ink}Restauration du zellige marocain}
+\fancyhead[R]{\sffamily\small\color{muted}\leftmark}
+\fancyfoot[L]{\sffamily\small\color{muted}Rapport de projet \hspace{7pt} 5IASDR G4}
+\fancyfoot[R]{\sffamily\bfseries\color{accent}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .6pt\hfill}}
+\tikzset{tile/.style={draw=line,rounded corners=3pt,fill=lavender,text=ink,font=\sffamily\small,
+minimum height=11mm,align=center,inner sep=4pt},flow/.style={-{Stealth[length=2mm]},semithick,draw=accent}}
+
+\begin{document}
+\color{ink}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent
+\begin{minipage}[c]{.56\linewidth}
+  \includegraphics[width=78mm,keepaspectratio]{emsi.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.38\linewidth}\raggedleft
+  \includegraphics[width=43mm,trim=385bp 350bp 385bp 350bp,clip,keepaspectratio]{honoris.png}
+\end{minipage}
+
+\vspace{19mm}
+{\color{campus}\rule{\linewidth}{1.2pt}\par}
+\vspace{5mm}
+{\sffamily\bfseries\color{campus}\Large Rapport de projet de contrôle\par}
+\vspace{3mm}
+{\large 5\textsuperscript{e} année d’ingénierie informatique et réseaux\par}
+{\large Option Data \& AI\par}
+
+\vfill
+{\sffamily\bfseries\color{ink}\fontsize{39}{45}\selectfont
+Restauration du\par
+zellige marocain\par}
+\vspace{5mm}
+{\sffamily\color{accent}\fontsize{20}{26}\selectfont
+Comparaison de trois méthodes\par
+de complétion d’images\par}
+\vfill
+
+{\color{line}\rule{\linewidth}{.8pt}\par}
+\vspace{5mm}
+\noindent\begin{minipage}[t]{.54\linewidth}
+\labeltext{Réalisé par}\par
+{\large Saad Ait Hamida}\par
+{\large Dikra Zizoune}
+\end{minipage}\hfill
+\begin{minipage}[t]{.40\linewidth}
+\labeltext{Module}\par
+IA générative visuelle\par
+\labeltext{Groupe}\par
+5IASDR G4
+\end{minipage}
+\vspace{11mm}
+\end{titlepage}
