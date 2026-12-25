@@ -4,6 +4,7 @@ Les trois méthodes complètent les mêmes lacunes sur des extraits de 128 × 12
 
 ## Dossier de soutenance
 
+- [Ouvrir la soutenance interactive en 3D, 15 diapositives](https://taha0111.github.io/image-completion-genAi/) ou [télécharger la version HTML hors ligne](https://raw.githubusercontent.com/TAHA0111/image-completion-genAi/main/presentation/Soutenance_Zellige_3D_Enrichie.html)
 - [Rapport de projet EMSI et Honoris, 8 pages](report/Rapport_Zellige_Marocain.pdf)
 - [Présentation de soutenance, 11 diapositives](presentation/Soutenance_Zellige_Marocain.pdf) et [guide oral de 10 minutes](presentation/Guide_oral_10_minutes.md)
 - [Architecture détaillée en PDF vectoriel](docs/architecture/architecture_zellige.pdf) et [version PNG](docs/architecture/architecture_zellige.png)
