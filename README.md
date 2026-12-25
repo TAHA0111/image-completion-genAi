@@ -1,10 +1,12 @@
 # Restauration du zellige marocain
 
+**[▶ Ouvrir la présentation 3D interactive · 15 diapositives](https://taha0111.github.io/image-completion-genAi/)**
+
 Les trois méthodes complètent les mêmes lacunes sur des extraits de 128 × 128 pixels. OpenCV Telea obtient le meilleur PSNR moyen sur le jeu de test avec 13,23 dB. Le générateur adversarial atteint 11,76 dB et le VQ-VAE associé à PixelCNN atteint 10,52 dB.
 
 ## Dossier de soutenance
 
-- [Ouvrir la soutenance interactive en 3D, 15 diapositives](https://taha0111.github.io/image-completion-genAi/) ou [télécharger la version HTML hors ligne](https://raw.githubusercontent.com/TAHA0111/image-completion-genAi/main/presentation/Soutenance_Zellige_3D_Enrichie.html)
+- [Télécharger la version HTML hors ligne](https://raw.githubusercontent.com/TAHA0111/image-completion-genAi/main/presentation/Soutenance_Zellige_3D_Enrichie.html)
 - [Rapport de projet EMSI et Honoris, 8 pages](report/Rapport_Zellige_Marocain.pdf)
 - [Présentation de soutenance, 11 diapositives](presentation/Soutenance_Zellige_Marocain.pdf) et [guide oral de 10 minutes](presentation/Guide_oral_10_minutes.md)
 - [Architecture détaillée en PDF vectoriel](docs/architecture/architecture_zellige.pdf) et [version PNG](docs/architecture/architecture_zellige.png)
